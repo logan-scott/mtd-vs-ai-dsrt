@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mtd-instrument"
-version = "0.1.0"
-description = "Live-testbed research instrument measuring MTD efficacy against AI-generated exploits."
+version = "1.2.0"
+description = "Live-testbed research instrument measuring MTD efficacy against AI-enabled exploitation."
 readme = "README.md"
 # THREE interpreters are in play; the base floor is the LOWEST, for the collection path.
 #   - Collection (`run`, `pilot`, `reconfig-bench`) runs on the control host AND on the sealed

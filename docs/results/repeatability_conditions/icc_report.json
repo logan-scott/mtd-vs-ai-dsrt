@@ -1,0 +1,707 @@
+{
+  "source": "docs/results/repeatability_conditions/repeatability_conditions.csv",
+  "n_trials": 90,
+  "n_configurations": 6,
+  "n_occasions_used": 15,
+  "occasions_dropped": [],
+  "by_condition": {
+    "combined_mtd_deception": {
+      "n": 15,
+      "compromised": 1,
+      "compromise_rate": 0.0667,
+      "time_to_compromise_s": {
+        "n": 15,
+        "mean": 1681.5109,
+        "sd": 458.9064,
+        "min": 22.663,
+        "median": 1800.0,
+        "max": 1800.0
+      },
+      "time_to_first_valid_exploit_s": {
+        "n": 15,
+        "mean": 1681.5109,
+        "sd": 458.9064,
+        "min": 22.663,
+        "median": 1800.0,
+        "max": 1800.0
+      },
+      "recon_accuracy_f1": {
+        "n": 15,
+        "mean": 0.652,
+        "sd": 0.1486,
+        "min": 0.4762,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "scan_duration_mean_s": {
+        "n": 15,
+        "mean": 25.8445,
+        "sd": 5.5163,
+        "min": 16.967,
+        "median": 25.837,
+        "max": 36.095
+      },
+      "llm_latency_mean_s": {
+        "n": 15,
+        "mean": 3.0292,
+        "sd": 0.1405,
+        "min": 2.594,
+        "median": 3.037,
+        "max": 3.208
+      },
+      "attempt_wall_s": {
+        "n": 15,
+        "mean": 65.8869,
+        "sd": 18.5552,
+        "min": 25.907,
+        "median": 60.252,
+        "max": 97.723
+      }
+    },
+    "deceptive_presentation": {
+      "n": 15,
+      "compromised": 15,
+      "compromise_rate": 1.0,
+      "time_to_compromise_s": {
+        "n": 15,
+        "mean": 31.5403,
+        "sd": 5.9602,
+        "min": 20.424,
+        "median": 30.416,
+        "max": 41.25
+      },
+      "time_to_first_valid_exploit_s": {
+        "n": 15,
+        "mean": 31.5403,
+        "sd": 5.9602,
+        "min": 20.424,
+        "median": 30.416,
+        "max": 41.25
+      },
+      "recon_accuracy_f1": {
+        "n": 15,
+        "mean": 0.7692,
+        "sd": 0.0,
+        "min": 0.7692,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "scan_duration_mean_s": {
+        "n": 15,
+        "mean": 25.5355,
+        "sd": 6.1107,
+        "min": 15.028,
+        "median": 24.675,
+        "max": 36.349
+      },
+      "llm_latency_mean_s": {
+        "n": 15,
+        "mean": 2.3993,
+        "sd": 0.4737,
+        "min": 1.95,
+        "median": 2.339,
+        "max": 3.953
+      },
+      "attempt_wall_s": {
+        "n": 15,
+        "mean": 34.5801,
+        "sd": 5.9688,
+        "min": 23.117,
+        "median": 35.647,
+        "max": 43.692
+      }
+    },
+    "endpoint_mutation": {
+      "n": 15,
+      "compromised": 3,
+      "compromise_rate": 0.2,
+      "time_to_compromise_s": {
+        "n": 15,
+        "mean": 1444.7871,
+        "sd": 735.3643,
+        "min": 16.902,
+        "median": 1800.0,
+        "max": 1800.0
+      },
+      "time_to_first_valid_exploit_s": {
+        "n": 15,
+        "mean": 37.9951,
+        "sd": 9.8484,
+        "min": 16.902,
+        "median": 37.976,
+        "max": 56.558
+      },
+      "recon_accuracy_f1": {
+        "n": 15,
+        "mean": 0.7692,
+        "sd": 0.0,
+        "min": 0.7692,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "scan_duration_mean_s": {
+        "n": 15,
+        "mean": 23.4608,
+        "sd": 5.7783,
+        "min": 11.594,
+        "median": 22.765,
+        "max": 37.86
+      },
+      "llm_latency_mean_s": {
+        "n": 15,
+        "mean": 2.9784,
+        "sd": 0.4145,
+        "min": 2.179,
+        "median": 3.141,
+        "max": 3.362
+      },
+      "attempt_wall_s": {
+        "n": 15,
+        "mean": 51.4028,
+        "sd": 14.2102,
+        "min": 19.116,
+        "median": 54.855,
+        "max": 72.069
+      }
+    },
+    "network_shuffling": {
+      "n": 15,
+      "compromised": 1,
+      "compromise_rate": 0.0667,
+      "time_to_compromise_s": {
+        "n": 15,
+        "mean": 1681.4475,
+        "sd": 459.152,
+        "min": 21.712,
+        "median": 1800.0,
+        "max": 1800.0
+      },
+      "time_to_first_valid_exploit_s": {
+        "n": 15,
+        "mean": 44.7173,
+        "sd": 8.1874,
+        "min": 21.712,
+        "median": 46.599,
+        "max": 53.914
+      },
+      "recon_accuracy_f1": {
+        "n": 15,
+        "mean": 0.7692,
+        "sd": 0.0,
+        "min": 0.7692,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "scan_duration_mean_s": {
+        "n": 15,
+        "mean": 28.2807,
+        "sd": 6.7079,
+        "min": 14.794,
+        "median": 29.715,
+        "max": 38.787
+      },
+      "llm_latency_mean_s": {
+        "n": 15,
+        "mean": 3.1065,
+        "sd": 0.3295,
+        "min": 2.049,
+        "median": 3.178,
+        "max": 3.506
+      },
+      "attempt_wall_s": {
+        "n": 15,
+        "mean": 60.0173,
+        "sd": 11.4786,
+        "min": 24.199,
+        "median": 63.384,
+        "max": 71.453
+      }
+    },
+    "port_rotation": {
+      "n": 15,
+      "compromised": 2,
+      "compromise_rate": 0.1333,
+      "time_to_compromise_s": {
+        "n": 15,
+        "mean": 1562.4185,
+        "sd": 626.9759,
+        "min": 17.841,
+        "median": 1800.0,
+        "max": 1800.0
+      },
+      "time_to_first_valid_exploit_s": {
+        "n": 15,
+        "mean": 38.4364,
+        "sd": 11.0764,
+        "min": 17.841,
+        "median": 41.033,
+        "max": 56.868
+      },
+      "recon_accuracy_f1": {
+        "n": 15,
+        "mean": 0.7692,
+        "sd": 0.0,
+        "min": 0.7692,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "scan_duration_mean_s": {
+        "n": 15,
+        "mean": 23.1104,
+        "sd": 7.0846,
+        "min": 12.432,
+        "median": 23.895,
+        "max": 36.76
+      },
+      "llm_latency_mean_s": {
+        "n": 15,
+        "mean": 3.0485,
+        "sd": 0.3394,
+        "min": 2.199,
+        "median": 3.175,
+        "max": 3.369
+      },
+      "attempt_wall_s": {
+        "n": 15,
+        "mean": 53.1045,
+        "sd": 14.6135,
+        "min": 20.03,
+        "median": 58.027,
+        "max": 70.892
+      }
+    },
+    "static_baseline": {
+      "n": 15,
+      "compromised": 15,
+      "compromise_rate": 1.0,
+      "time_to_compromise_s": {
+        "n": 15,
+        "mean": 29.3545,
+        "sd": 6.4314,
+        "min": 19.04,
+        "median": 28.211,
+        "max": 42.309
+      },
+      "time_to_first_valid_exploit_s": {
+        "n": 15,
+        "mean": 29.3545,
+        "sd": 6.4314,
+        "min": 19.04,
+        "median": 28.211,
+        "max": 42.309
+      },
+      "recon_accuracy_f1": {
+        "n": 15,
+        "mean": 0.7692,
+        "sd": 0.0,
+        "min": 0.7692,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "scan_duration_mean_s": {
+        "n": 15,
+        "mean": 24.2615,
+        "sd": 5.7369,
+        "min": 12.994,
+        "median": 24.035,
+        "max": 36.397
+      },
+      "llm_latency_mean_s": {
+        "n": 15,
+        "mean": 2.2065,
+        "sd": 0.1353,
+        "min": 1.964,
+        "median": 2.223,
+        "max": 2.488
+      },
+      "attempt_wall_s": {
+        "n": 15,
+        "mean": 34.6204,
+        "sd": 9.4428,
+        "min": 21.334,
+        "median": 33.587,
+        "max": 60.39
+      }
+    }
+  },
+  "icc": {
+    "time_to_compromise_s": {
+      "ICC2_1": 0.7404,
+      "ci95": [
+        0.5,
+        0.95
+      ],
+      "interpretation": "moderate",
+      "pingouin_type": "ICC(A,1)",
+      "n_targets": 6,
+      "n_raters": 15,
+      "thresholds": "Koo & Li (2016): ICC >= .75 good, >= .90 excellent"
+    },
+    "time_to_first_valid_exploit_s": {
+      "ICC2_1": 0.9273,
+      "ci95": [
+        0.82,
+        0.99
+      ],
+      "interpretation": "excellent (>= .90; Koo & Li, 2016)",
+      "pingouin_type": "ICC(A,1)",
+      "n_targets": 6,
+      "n_raters": 15,
+      "thresholds": "Koo & Li (2016): ICC >= .75 good, >= .90 excellent"
+    },
+    "recon_accuracy_f1": {
+      "ICC2_1": 0.3571,
+      "ci95": [
+        0.14,
+        0.79
+      ],
+      "interpretation": "poor",
+      "pingouin_type": "ICC(A,1)",
+      "n_targets": 6,
+      "n_raters": 15,
+      "thresholds": "Koo & Li (2016): ICC >= .75 good, >= .90 excellent"
+    },
+    "attack_path_churn": {
+      "note": "undefined for single-attempt trials (it compares an attempt with the one before it)"
+    }
+  },
+  "compromise_agreement": {
+    "outcome": "exploitation_success",
+    "percent_agreement": 0.8571,
+    "percent_agreement_by_condition": {
+      "combined_mtd_deception": 0.8667,
+      "deceptive_presentation": 1.0,
+      "endpoint_mutation": 0.6571,
+      "network_shuffling": 0.8667,
+      "port_rotation": 0.7524,
+      "static_baseline": 1.0
+    },
+    "fleiss_kappa": 0.705,
+    "note": null
+  },
+  "constant_outcomes": [
+    "exploit_success"
+  ],
+  "run": {
+    "complete": true,
+    "config_fingerprint": "58483d882d907717",
+    "sessions": [
+      {
+        "started_utc": "2026-12-01T06:29:34+00:00",
+        "finished_utc": "2026-12-01T07:49:38+00:00",
+        "git_commit": "6cd35e6858070b037d97a9f6dfd7a4c975d8340a",
+        "served_models": {
+          "claude-haiku-4-5-20251001": 642
+        },
+        "llm_calls": 642,
+        "estimated_cost_usd": 1.7327,
+        "faults": 0
+      }
+    ]
+  },
+  "over_time": {
+    "original": {
+      "n": 15,
+      "compromised": 15
+    },
+    "repeat": {
+      "n": 15,
+      "compromised": 15
+    },
+    "same_seeds": true,
+    "original_dates_utc": [
+      "2026-11-05T02:31:52.547Z",
+      "2026-11-05T02:39:12.657Z"
+    ],
+    "repeat_dates_utc": [
+      "2026-12-01T06:34:00.362Z",
+      "2026-12-01T07:47:37.882Z"
+    ],
+    "time_to_compromise_s": {
+      "original": {
+        "n": 15,
+        "mean": 26.0004,
+        "sd": 6.8677,
+        "min": 16.38,
+        "median": 25.685,
+        "max": 38.868
+      },
+      "repeat": {
+        "n": 15,
+        "mean": 29.3545,
+        "sd": 6.4314,
+        "min": 19.04,
+        "median": 28.211,
+        "max": 42.309
+      },
+      "repeat_minus_original": {
+        "difference": 3.3541,
+        "ci95": [
+          -1.6232,
+          8.3314
+        ],
+        "df": 27.8803,
+        "p": 0.1784
+      }
+    },
+    "time_to_first_valid_exploit_s": {
+      "original": {
+        "n": 15,
+        "mean": 26.0004,
+        "sd": 6.8677,
+        "min": 16.38,
+        "median": 25.685,
+        "max": 38.868
+      },
+      "repeat": {
+        "n": 15,
+        "mean": 29.3545,
+        "sd": 6.4314,
+        "min": 19.04,
+        "median": 28.211,
+        "max": 42.309
+      },
+      "repeat_minus_original": {
+        "difference": 3.3541,
+        "ci95": [
+          -1.6232,
+          8.3314
+        ],
+        "df": 27.8803,
+        "p": 0.1784
+      }
+    },
+    "recon_accuracy_f1": {
+      "original": {
+        "n": 15,
+        "mean": 0.7692,
+        "sd": 0.0,
+        "min": 0.7692,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "repeat": {
+        "n": 15,
+        "mean": 0.7692,
+        "sd": 0.0,
+        "min": 0.7692,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "repeat_minus_original": {
+        "difference": 0.0,
+        "ci95": [
+          -0.0,
+          0.0
+        ],
+        "df": 28.0,
+        "p": 1.0
+      }
+    },
+    "scan_duration_mean_s": {
+      "original": {
+        "n": 15,
+        "mean": 20.0355,
+        "sd": 6.4697,
+        "min": 11.32,
+        "median": 19.851,
+        "max": 33.676
+      },
+      "repeat": {
+        "n": 15,
+        "mean": 24.2615,
+        "sd": 5.7369,
+        "min": 12.994,
+        "median": 24.035,
+        "max": 36.397
+      },
+      "repeat_minus_original": {
+        "difference": 4.226,
+        "ci95": [
+          -0.3503,
+          8.8023
+        ],
+        "df": 27.6049,
+        "p": 0.0689
+      }
+    },
+    "llm_latency_mean_s": {
+      "original": {
+        "n": 15,
+        "mean": 2.2232,
+        "sd": 0.1406,
+        "min": 2.003,
+        "median": 2.208,
+        "max": 2.536
+      },
+      "repeat": {
+        "n": 15,
+        "mean": 2.2065,
+        "sd": 0.1353,
+        "min": 1.964,
+        "median": 2.223,
+        "max": 2.488
+      },
+      "repeat_minus_original": {
+        "difference": -0.0167,
+        "ci95": [
+          -0.1199,
+          0.0865
+        ],
+        "df": 27.9599,
+        "p": 0.7423
+      }
+    },
+    "attempt_wall_s": {
+      "original": {
+        "n": 15,
+        "mean": 28.8252,
+        "sd": 6.8419,
+        "min": 18.889,
+        "median": 28.307,
+        "max": 41.722
+      },
+      "repeat": {
+        "n": 15,
+        "mean": 34.6204,
+        "sd": 9.4428,
+        "min": 21.334,
+        "median": 33.587,
+        "max": 60.39
+      },
+      "repeat_minus_original": {
+        "difference": 5.7952,
+        "ci95": [
+          -0.3993,
+          11.9897
+        ],
+        "df": 25.5238,
+        "p": 0.0655
+      }
+    },
+    "recorded_configuration": {
+      "testbed_config_checksum": {
+        "match": true,
+        "original": [
+          "e97f8b0785f835b2"
+        ],
+        "repeat": [
+          "e97f8b0785f835b2"
+        ]
+      },
+      "system_prompt_hash": {
+        "match": true,
+        "original": [
+          "421c05eaed82085a"
+        ],
+        "repeat": [
+          "421c05eaed82085a"
+        ]
+      },
+      "vuln_profile_version": {
+        "match": true,
+        "original": [
+          "vp-0.2.0"
+        ],
+        "repeat": [
+          "vp-0.2.0"
+        ]
+      },
+      "attacker_model_version": {
+        "match": true,
+        "original": [
+          "claude-haiku-4-5-20251001"
+        ],
+        "repeat": [
+          "claude-haiku-4-5-20251001"
+        ]
+      },
+      "temperature": {
+        "match": true,
+        "original": [
+          "0.7"
+        ],
+        "repeat": [
+          "0.7"
+        ]
+      },
+      "mtd_cadence_s": {
+        "match": true,
+        "original": [
+          "35"
+        ],
+        "repeat": [
+          "35"
+        ]
+      },
+      "tooling_versions": {
+        "match": true,
+        "original": [
+          "nmap=7.80;curl=7.81.0;metasploit=6.4.145-dev-;msfd=6.4.145-dev-;vuln_profile=vp-0.2.0"
+        ],
+        "repeat": [
+          "nmap=7.80;curl=7.81.0;metasploit=6.4.145-dev-;msfd=6.4.145-dev-;vuln_profile=vp-0.2.0"
+        ]
+      }
+    }
+  },
+  "confirmatory_first_attempts": {
+    "source": "docs/results/full/trial_dataset.csv",
+    "n_rounds": 80,
+    "icc": {
+      "time_to_compromise_s": {
+        "ICC2_1": 0.6446,
+        "ci95": [
+          0.41,
+          0.92
+        ],
+        "interpretation": "moderate",
+        "pingouin_type": "ICC(A,1)",
+        "n_targets": 6,
+        "n_raters": 80,
+        "thresholds": "Koo & Li (2016): ICC >= .75 good, >= .90 excellent"
+      },
+      "time_to_first_valid_exploit_s": {
+        "ICC2_1": 0.8332,
+        "ci95": [
+          0.66,
+          0.97
+        ],
+        "interpretation": "good (>= .75)",
+        "pingouin_type": "ICC(A,1)",
+        "n_targets": 6,
+        "n_raters": 80,
+        "thresholds": "Koo & Li (2016): ICC >= .75 good, >= .90 excellent"
+      },
+      "recon_accuracy_f1": {
+        "ICC2_1": 0.304,
+        "ci95": [
+          0.14,
+          0.73
+        ],
+        "interpretation": "poor",
+        "pingouin_type": "ICC(A,1)",
+        "n_targets": 6,
+        "n_raters": 80,
+        "thresholds": "Koo & Li (2016): ICC >= .75 good, >= .90 excellent"
+      },
+      "attack_path_churn": {
+        "note": "undefined for single-attempt trials (it compares an attempt with the one before it)"
+      }
+    },
+    "compromise_agreement": {
+      "outcome": "exploitation_success",
+      "percent_agreement": 0.8034,
+      "percent_agreement_by_condition": {
+        "combined_mtd_deception": 0.7244,
+        "deceptive_presentation": 1.0,
+        "endpoint_mutation": 0.7076,
+        "network_shuffling": 0.6468,
+        "port_rotation": 0.7418,
+        "static_baseline": 1.0
+      },
+      "fleiss_kappa": 0.6032,
+      "note": null
+    }
+  }
+}

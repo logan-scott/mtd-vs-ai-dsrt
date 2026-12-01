@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite it as below."
+type: software
+title: "mtd-vs-ai-dsrt: Moving target defense against an LLM-planned attacker"
+version: 1.2.0
+authors:
+  - family-names: Scott
+    given-names: Logan
+    affiliation: University of the Cumberlands
+license: MIT
+repository-code: "https://github.com/logan-scott/mtd-vs-ai-dsrt"
+abstract: >-
+  Research instrument, testbed definitions, and data for the dissertation "Evaluating the
+  Efficacy of Moving Target Defense Strategies Against AI-Enabled Exploitation" (University of
+  the Cumberlands).
+keywords:
+  - moving target defense
+  - cyber deception
+  - large language models
+  - design science research

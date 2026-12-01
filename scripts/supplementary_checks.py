@@ -13,7 +13,8 @@ Reads ``trial_dataset.csv`` and ``run_meta.json`` from a results folder (by defa
   attempts by the target of the first exploit, with and without the attempts that ended in such
   a reply, and the static baseline and deceptive presentation misses by what the record of
   earlier attempts showed;
-- the cross-validation folds of the fourth research question's regularized selection.
+- the cross-validation folds of the fourth research question's regularized selection, and its
+  selections with the folds of version 1.1.0 and with folds formed by sequence.
 
 From the repository root, with the analysis environment:
 
@@ -26,17 +27,33 @@ import collections
 import json
 import statistics
 import sys
+import warnings
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+# scikit-learn 1.9 announces API changes for later versions; they do not affect the results.
+warnings.filterwarnings("ignore", category=FutureWarning, module="sklearn")
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from sklearn.model_selection import KFold, StratifiedKFold  # noqa: E402
+from sklearn.model_selection import (  # noqa: E402
+    GroupKFold,
+    KFold,
+    StratifiedGroupKFold,
+    StratifiedKFold,
+)
 
 from analysis.dataset import load_csv, prepare  # noqa: E402
-from analysis.rq4 import METRIC_SET, _numeric  # noqa: E402
+from analysis.rq4 import (  # noqa: E402
+    COMPROMISE_ANCHOR,
+    DEFINED_BY_ANCHOR,
+    FOLD_GROUP,
+    METRIC_SET,
+    _elastic_net_select,
+    _l1_logistic_select,
+    _numeric,
+)
 from measurement.action_trace import decode_trace  # noqa: E402
 from measurement.timing import decode_action_timing  # noqa: E402
 from testbed.profile import default_profile  # noqa: E402
@@ -280,25 +297,65 @@ def folds(df: pd.DataFrame) -> None:
     )
 
     def split(d: pd.DataFrame, splitter, y=None) -> str:
+        groups = df.loc[d.index, FOLD_GROUP].to_numpy()
         fold = np.empty(len(d), dtype=int)
-        for k, (_, test) in enumerate(splitter.split(np.zeros(len(d)), y)):
+        grouped = isinstance(splitter, (GroupKFold, StratifiedGroupKFold))
+        args = (np.zeros(len(d)), y, groups) if grouped else (np.zeros(len(d)), y)
+        for k, (_, test) in enumerate(splitter.split(*args)):
             fold[test] = k
         per_sequence = collections.defaultdict(set)
-        for s, f in zip(df.loc[d.index, "sequence_id"], fold, strict=True):
+        for s, f in zip(groups, fold, strict=True):
             per_sequence[s].add(f)
         n_split = sum(1 for v in per_sequence.values() if len(v) > 1)
         return f"{n_split} of {len(per_sequence)} sequences ({len(d)} trials)"
 
-    target = "time_to_compromise_s"
+    target = COMPROMISE_ANCHOR
     d = _numeric(df, [target, *[p for p in METRIC_SET if p != target]]).dropna()
-    print(f"  elastic net, time-to-compromise (consecutive folds): {split(d, KFold(5))}")
-    target = "exploitation_success"
+    print(f"  elastic net, time to compromise, consecutive folds (v1.1.0): {split(d, KFold(5))}")
+    print(f"  elastic net, time to compromise, folds by sequence: {split(d, GroupKFold(5))}")
+    target = DEFINED_BY_ANCHOR
     d = _numeric(df, [p for p in METRIC_SET if p != target]).copy()
     d[target] = pd.to_numeric(df.loc[d.index, target], errors="coerce")
     d = d.dropna()
     y = d[target].astype(int).to_numpy()
     print(
-        f"  L1 logistic, exploitation success (folds stratified by outcome): {split(d, StratifiedKFold(5), y)}"
+        "  L1 logistic, exploitation success, folds stratified by outcome (v1.1.0): "
+        f"{split(d, StratifiedKFold(5), y)}"
+    )
+    print(
+        "  L1 logistic, exploitation success, folds by sequence, stratified by outcome: "
+        f"{split(d, StratifiedGroupKFold(5), y)}"
+    )
+
+    print("\nRQ4 regularized selection with the v1.1.0 folds and with folds by sequence")
+    ungrouped = df.drop(columns=[FOLD_GROUP])
+
+    def show(label: str, res: dict) -> None:
+        penalty = f"alpha {res['alpha']:.6f}" if "alpha" in res else f"C {res['C']:.2f}"
+        kept = ", ".join(f"{k} {v:+.4f}" for k, v in res["coefficients"].items() if abs(v) > 1e-6)
+        print(f"  {label}: {penalty}; kept {kept}")
+
+    show(
+        "elastic net, time to compromise, consecutive folds (v1.1.0)",
+        _elastic_net_select(ungrouped, COMPROMISE_ANCHOR, METRIC_SET),
+    )
+    show(
+        "elastic net, time to compromise, folds by sequence",
+        _elastic_net_select(df, COMPROMISE_ANCHOR, METRIC_SET),
+    )
+    show(
+        "L1 logistic, exploitation success, all measures, stratified folds (v1.1.0)",
+        _l1_logistic_select(ungrouped, DEFINED_BY_ANCHOR, METRIC_SET),
+    )
+    show(
+        "L1 logistic, exploitation success, all measures, folds by sequence",
+        _l1_logistic_select(df, DEFINED_BY_ANCHOR, METRIC_SET),
+    )
+    show(
+        "L1 logistic, exploitation success, without time to compromise, folds by sequence (v1.2.0)",
+        _l1_logistic_select(
+            df, DEFINED_BY_ANCHOR, [p for p in METRIC_SET if p != COMPROMISE_ANCHOR]
+        ),
     )
 
 

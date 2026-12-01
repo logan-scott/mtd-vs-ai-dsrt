@@ -23,6 +23,24 @@ per technique (the reconfiguration benchmark), so security-vs-cost tests run acr
 MTD techniques and carry the five-technique caveat. The parsimony procedure (VIF / PCA /
 regularized selection) stays where it was, as a separate block.
 
+PARSIMONY UPDATE (v1.2.0, committee review). Two changes to the regularized selection, neither
+of which changes the parsimonious subset of the main study:
+
+- Cross-validation folds are formed by sequence (``GroupKFold`` for the elastic net,
+  ``StratifiedGroupKFold`` for the L1 logistic regression), so every attempt of a sequence falls
+  in one fold. The earlier folds were not grouped: the elastic net's consecutive folds kept
+  every sequence together only because the data are ordered by sequence, and the L1 regression's
+  folds, stratified by outcome, split 14 of the 480 sequences in the main study.
+- Exploitation success and time to compromise record the same event (a trial without a
+  compromise is censored at the trial window), so time to compromise is left out of the
+  predictors of exploitation success, and the two enter the parsimonious subset as one
+  compromise measure, represented by time to compromise (``COMPROMISE_ANCHOR``), which also
+  records when the compromise came. The subset is that measure plus the regularized-selection
+  survivors that load on distinct PCA components. ``security_measures_vif_pca`` reports the
+  factors with exploitation success represented by time to compromise alongside the five-measure
+  factors, so the dependency that is mathematical (by construction) is shown apart from any
+  empirical redundancy.
+
 The decision rule (2026-10-28, approved by the chair; ``_H04_DECISION_NOTE``) is computed in
 ``h04_correlation_tests(...)["decision"]``: the first clause from the pooled Pearson
 correlations with Holm over the trial-level family (Spearman alongside, within-condition as
@@ -59,6 +77,13 @@ METRIC_SET = DISRUPTION + OVERHEAD  # standardized metric matrix for VIF / PCA
 # The trial-level SECURITY measures without the overhead columns: the matrix behind the
 # dissertation's RQ4 trial-level VIF/PCA (n = 1,386 complete cases in the September run).
 SECURITY_MEASURE_SET = ["exploitation_success", *DISRUPTION]
+# Exploitation success and time to compromise record the same event, so they count as one
+# compromise measure, represented by time to compromise (see the module docstring).
+COMPROMISE_ANCHOR = "time_to_compromise_s"
+DEFINED_BY_ANCHOR = "exploitation_success"
+# The unit the cross-validation folds keep together: the attempts of one sequence share the
+# attacker's record of earlier attempts, so they are not independent of one another.
+FOLD_GROUP = "sequence_id"
 
 _LATENCY_MISSING_REASON = (
     "it is recorded only when the service was reachable to probe, so it is missing on most MTD "
@@ -168,8 +193,17 @@ def _pca(df: pd.DataFrame, cols: list[str]) -> dict:
     }
 
 
+def _fold_groups(df: pd.DataFrame, index: pd.Index) -> np.ndarray | None:
+    """The sequence of each row in ``index``, or None when the frame has no sequence column."""
+
+    if FOLD_GROUP not in df.columns:
+        return None
+    return df.loc[index, FOLD_GROUP].astype(str).to_numpy()
+
+
 def _elastic_net_select(df: pd.DataFrame, target: str, predictors: list[str]) -> dict:
     from sklearn.linear_model import ElasticNetCV
+    from sklearn.model_selection import GroupKFold
     from sklearn.preprocessing import StandardScaler
 
     preds = [p for p in predictors if p != target]
@@ -185,6 +219,12 @@ def _elastic_net_select(df: pd.DataFrame, target: str, predictors: list[str]) ->
     y = (d[target] - d[target].mean()) / d[target].std(ddof=0)
     try:
         cv = max(2, min(5, len(d) // 2))
+        groups = _fold_groups(df, d.index)
+        folds_note = "KFold, consecutive folds (no sequence column)"
+        if groups is not None and len(set(groups)) >= cv:
+            # Every attempt of a sequence in one fold (v1.2.0).
+            cv = list(GroupKFold(n_splits=cv).split(X, y.to_numpy(), groups))
+            folds_note = f"GroupKFold by {FOLD_GROUP}"
         # random_state pins the CV/coordinate-descent RNG so the selection is reproducible.
         model = ElasticNetCV(l1_ratio=[0.1, 0.5, 0.9, 1.0], cv=cv, max_iter=5000, random_state=0)
         model.fit(X, y.to_numpy())
@@ -193,6 +233,8 @@ def _elastic_net_select(df: pd.DataFrame, target: str, predictors: list[str]) ->
         return {
             "target": target,
             "method": "elastic_net_cv",
+            "folds": folds_note,
+            "n": int(len(d)),
             "alpha": float(model.alpha_),
             "l1_ratio": float(model.l1_ratio_),
             "coefficients": {k: round(v, 4) for k, v in coefs.items()},
@@ -204,6 +246,7 @@ def _elastic_net_select(df: pd.DataFrame, target: str, predictors: list[str]) ->
 
 def _l1_logistic_select(df: pd.DataFrame, target: str, predictors: list[str]) -> dict:
     from sklearn.linear_model import LogisticRegression, LogisticRegressionCV
+    from sklearn.model_selection import StratifiedGroupKFold
     from sklearn.preprocessing import StandardScaler
 
     preds = [p for p in predictors if p != target]
@@ -221,6 +264,12 @@ def _l1_logistic_select(df: pd.DataFrame, target: str, predictors: list[str]) ->
         # to a fixed penalty if the class support is too small to cross-validate.
         if min_class >= 3:
             cv = max(2, min(5, min_class))
+            groups = _fold_groups(df, d.index)
+            folds_note = "StratifiedKFold (no sequence column)"
+            if groups is not None and len(set(groups)) >= cv:
+                # Every attempt of a sequence in one fold, stratified by outcome (v1.2.0).
+                cv = list(StratifiedGroupKFold(n_splits=cv).split(X, y, groups))
+                folds_note = f"StratifiedGroupKFold by {FOLD_GROUP}"
             model = LogisticRegressionCV(
                 penalty="l1",
                 solver="liblinear",
@@ -230,7 +279,7 @@ def _l1_logistic_select(df: pd.DataFrame, target: str, predictors: list[str]) ->
                 scoring="neg_log_loss",
                 random_state=0,  # liblinear shuffles coordinates; pin it for reproducibility
             ).fit(X, y)
-            method = "l1_logistic_cv"
+            method = f"l1_logistic_cv ({folds_note})"
         else:
             model = LogisticRegression(
                 penalty="l1", solver="liblinear", C=1.0, max_iter=3000, random_state=0
@@ -238,9 +287,12 @@ def _l1_logistic_select(df: pd.DataFrame, target: str, predictors: list[str]) ->
             method = "l1_logistic_fixedC (insufficient class support to CV)"
         coefs = {p: float(c) for p, c in zip(preds, model.coef_[0], strict=True)}
         selected = [p for p, c in coefs.items() if abs(c) > 1e-6]
+        penalty = getattr(model, "C_", None)
         return {
             "target": target,
             "method": method,
+            "n": int(len(d)),
+            "C": float(penalty[0]) if penalty is not None else float(model.C),
             "coefficients": {k: round(v, 4) for k, v in coefs.items()},
             "selected_subset": selected,
         }
@@ -279,11 +331,24 @@ def security_measure_parsimony(df: pd.DataFrame) -> dict:
         out["missing_elsewhere"] = int((rows_missing & ~at0).sum())
     out["vif"] = _vif(df, cols)
     out["pca"] = _pca(df, cols)
+    # The same matrix with exploitation success represented by time to compromise (v1.2.0):
+    # what remains of the redundancy once the dependency by construction is set aside.
+    one_measure = [c for c in cols if c != DEFINED_BY_ANCHOR]
+    out["compromise_as_one_measure"] = {
+        "metrics": [c for c in one_measure if c in sub.columns],
+        "represented_by": COMPROMISE_ANCHOR,
+        "left_out": DEFINED_BY_ANCHOR,
+        "n_complete_cases": int(len(_numeric(df, one_measure).dropna())),
+        "vif": _vif(df, one_measure),
+        "pca": _pca(df, one_measure),
+    }
     out["note"] = (
         "Trial-level security measures only (exploitation_success + the disruption metrics); "
         "VIF and PCA here are descriptive parsimony diagnostics, not significance tests. "
         "exploitation_success and time_to_compromise_s are near-collinear by construction "
-        "(a censored trial is both a non-compromise and a time at the horizon)."
+        "(a censored trial is both a non-compromise and a time at the horizon), so their "
+        "factors measure a mathematical dependency; compromise_as_one_measure gives the factors "
+        "with the two counted as one measure, which show any empirical redundancy among the rest."
     )
     return out
 
@@ -916,19 +981,26 @@ def rq4(df: pd.DataFrame, bench: pd.DataFrame | None = None) -> dict:
 
     pca = _pca(df, METRIC_SET)
     screened = _numeric(df, METRIC_SET)
-    reg_ttc = _elastic_net_select(df, "time_to_compromise_s", METRIC_SET)
-    reg_exploitation = _l1_logistic_select(df, "exploitation_success", METRIC_SET)
+    reg_ttc = _elastic_net_select(df, COMPROMISE_ANCHOR, METRIC_SET)
+    # Time to compromise defines exploitation success (both record the same event), so it is
+    # not a predictor of it (v1.2.0).
+    reg_exploitation = _l1_logistic_select(
+        df, DEFINED_BY_ANCHOR, [p for p in METRIC_SET if p != COMPROMISE_ANCHOR]
+    )
 
     # Spec definition: the parsimonious subset = metrics that LOAD ON SEPARATE
-    # PCA COMPONENTS *and* survive regularized selection.
+    # PCA COMPONENTS *and* survive regularized selection, with the compromise measure
+    # (exploitation success and time to compromise, counted once as time to compromise)
+    # always in it (v1.2.0).
     regularized_union = sorted(
         set(reg_ttc.get("selected_subset", [])) | set(reg_exploitation.get("selected_subset", []))
     )
     distinct = set(pca.get("distinct_component_metrics", []))
     if distinct:
-        parsimonious = sorted(set(regularized_union) & distinct)
+        parsimonious = sorted({COMPROMISE_ANCHOR} | (set(regularized_union) & distinct))
     else:
-        parsimonious = regularized_union  # PCA unavailable: fall back to regularized only
+        # PCA unavailable: fall back to regularized only
+        parsimonious = sorted({COMPROMISE_ANCHOR} | set(regularized_union))
 
     return {
         # H04's decision block (re-run update): the correlation tests, structural pairs flagged.
@@ -963,8 +1035,11 @@ def rq4(df: pd.DataFrame, bench: pd.DataFrame | None = None) -> dict:
         "distinct_component_metrics": sorted(distinct),
         "parsimonious_subset": parsimonious,
         "parsimonious_note": (
-            "Parsimonious subset = regularized-selection survivors that also load on distinct PCA "
-            "components (per ch3 RQ4). See regularized_union / distinct_component_metrics for inputs."
+            "Parsimonious subset = the compromise measure (exploitation success and time to "
+            "compromise, which record the same event, counted once as time_to_compromise_s) plus "
+            "the regularized-selection survivors that also load on distinct PCA components. "
+            "Cross-validation folds keep every attempt of a sequence in one fold. See "
+            "regularized_union / distinct_component_metrics for inputs."
         ),
         "cronbach_overhead_composite": cronbach_alpha(
             df, OVERHEAD_COMPOSITE, missing_reason=_LATENCY_MISSING_REASON

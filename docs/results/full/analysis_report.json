@@ -15305,19 +15305,77 @@
           "time_to_first_valid_exploit_s"
         ]
       },
-      "note": "Trial-level security measures only (exploitation_success + the disruption metrics); VIF and PCA here are descriptive parsimony diagnostics, not significance tests. exploitation_success and time_to_compromise_s are near-collinear by construction (a censored trial is both a non-compromise and a time at the horizon)."
+      "compromise_as_one_measure": {
+        "metrics": [
+          "time_to_compromise_s",
+          "time_to_first_valid_exploit_s",
+          "recon_accuracy_f1",
+          "attack_path_churn"
+        ],
+        "represented_by": "time_to_compromise_s",
+        "left_out": "exploitation_success",
+        "n_complete_cases": 3360,
+        "vif": {
+          "vif": {
+            "time_to_compromise_s": 1.8021914584647951,
+            "time_to_first_valid_exploit_s": 1.481502386244099,
+            "recon_accuracy_f1": 1.3678416226972936,
+            "attack_path_churn": 1.972942412457875
+          },
+          "high_collinearity_gt5": [],
+          "perfect_collinearity": [],
+          "vif_note": "vif = null means the factor was not computable; the indicator is listed in perfect_collinearity when the null is an exact linear dependency (R^2 = 1, VIF infinite) rather than a solver failure."
+        },
+        "pca": {
+          "explained_variance_ratio": [
+            0.567,
+            0.227,
+            0.125,
+            0.081
+          ],
+          "n_components_90pct": 3,
+          "loadings_top3": {
+            "PC1": {
+              "time_to_compromise_s": 0.506,
+              "time_to_first_valid_exploit_s": 0.499,
+              "recon_accuracy_f1": -0.435,
+              "attack_path_churn": 0.553
+            },
+            "PC2": {
+              "time_to_compromise_s": 0.552,
+              "time_to_first_valid_exploit_s": -0.385,
+              "recon_accuracy_f1": 0.65,
+              "attack_path_churn": 0.354
+            },
+            "PC3": {
+              "time_to_compromise_s": -0.012,
+              "time_to_first_valid_exploit_s": 0.775,
+              "recon_accuracy_f1": 0.591,
+              "attack_path_churn": -0.223
+            }
+          },
+          "distinct_component_metrics": [
+            "attack_path_churn",
+            "recon_accuracy_f1",
+            "time_to_first_valid_exploit_s"
+          ]
+        }
+      },
+      "note": "Trial-level security measures only (exploitation_success + the disruption metrics); VIF and PCA here are descriptive parsimony diagnostics, not significance tests. exploitation_success and time_to_compromise_s are near-collinear by construction (a censored trial is both a non-compromise and a time at the horizon), so their factors measure a mathematical dependency; compromise_as_one_measure gives the factors with the two counted as one measure, which show any empirical redundancy among the rest."
     },
     "regularized_selection": {
       "time_to_compromise_s": {
         "target": "time_to_compromise_s",
         "method": "elastic_net_cv",
-        "alpha": 0.0006580103163944384,
+        "folds": "GroupKFold by sequence_id",
+        "n": 3360,
+        "alpha": 0.0012329911952817722,
         "l1_ratio": 1.0,
         "coefficients": {
-          "time_to_first_valid_exploit_s": 0.0005,
-          "recon_accuracy_f1": 0.1352,
-          "attack_path_churn": 1.3006,
-          "operational_event_volume": -0.6543
+          "time_to_first_valid_exploit_s": 0.0015,
+          "recon_accuracy_f1": 0.1329,
+          "attack_path_churn": 1.2899,
+          "operational_event_volume": -0.6445
         },
         "selected_subset": [
           "time_to_first_valid_exploit_s",
@@ -15328,16 +15386,16 @@
       },
       "exploitation_success": {
         "target": "exploitation_success",
-        "method": "l1_logistic_cv",
+        "method": "l1_logistic_cv (StratifiedGroupKFold by sequence_id)",
+        "n": 3360,
+        "C": 166.81005372000558,
         "coefficients": {
-          "time_to_compromise_s": -10.2677,
-          "time_to_first_valid_exploit_s": -0.0971,
-          "recon_accuracy_f1": -0.1382,
-          "attack_path_churn": -0.8265,
-          "operational_event_volume": -0.088
+          "time_to_first_valid_exploit_s": -22.8991,
+          "recon_accuracy_f1": -0.7586,
+          "attack_path_churn": -3.9682,
+          "operational_event_volume": 1.8427
         },
         "selected_subset": [
-          "time_to_compromise_s",
           "time_to_first_valid_exploit_s",
           "recon_accuracy_f1",
           "attack_path_churn",
@@ -15349,7 +15407,6 @@
       "attack_path_churn",
       "operational_event_volume",
       "recon_accuracy_f1",
-      "time_to_compromise_s",
       "time_to_first_valid_exploit_s"
     ],
     "distinct_component_metrics": [
@@ -15362,7 +15419,7 @@
       "recon_accuracy_f1",
       "time_to_compromise_s"
     ],
-    "parsimonious_note": "Parsimonious subset = regularized-selection survivors that also load on distinct PCA components (per ch3 RQ4). See regularized_union / distinct_component_metrics for inputs.",
+    "parsimonious_note": "Parsimonious subset = the compromise measure (exploitation success and time to compromise, which record the same event, counted once as time_to_compromise_s) plus the regularized-selection survivors that also load on distinct PCA components. Cross-validation folds keep every attempt of a sequence in one fold. See regularized_union / distinct_component_metrics for inputs.",
     "cronbach_overhead_composite": {
       "note": "insufficient items/observations",
       "n_items": 0,
@@ -17376,7 +17433,7 @@
   },
   "provenance": {
     "source": "cli.analyze",
-    "generated_at": "2026-11-15T04:44:51+00:00",
+    "generated_at": "2026-12-01T06:02:39+00:00",
     "dataset": "docs/results/full/trial_dataset.csv",
     "dataset_sha256": "bacc23c0e80a4152aeacc1662d8b21d4843a7ddd54ddae78f2829fc5127917a9",
     "uptime_events": "docs/results/full/uptime_events.json",
