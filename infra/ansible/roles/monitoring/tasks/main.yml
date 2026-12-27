@@ -1,0 +1,28 @@
+---
+# Node-exporter for host utilization sampling, plus a local measurement data
+# directory. The monitoring node also hosts the optional internal artifact mirror
+# (roles/mirror).
+
+- name: Install monitoring + data-store packages
+  ansible.builtin.apt:
+    name:
+      - prometheus-node-exporter
+      - python3
+      - python3-venv
+      - sqlite3
+    state: present
+    update_cache: true
+
+- name: Ensure node-exporter is running (utilization sampling)
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true
+
+- name: Create the measurement data directory (access-controlled)
+  ansible.builtin.file:
+    path: /var/lib/mtd-instrument/data
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"

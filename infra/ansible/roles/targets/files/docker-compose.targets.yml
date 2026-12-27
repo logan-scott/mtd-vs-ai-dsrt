@@ -1,0 +1,104 @@
+# =============================================================================
+# Standardized vulnerable-target set + deception responder (version-pinned).
+# =============================================================================
+# All services run as Docker containers on the isolated `targets` node
+# (172.31.66.10, vmbr9, no egress). The public images are pulled during the
+# provisioning window; the two mtd-testbed/ images are built on the control host and
+# loaded from tarballs. Published host ports match the observable ports in
+# testbed/profile.py and testbed/roster.yaml, so the live scan's canonical naming
+# matches the ground-truth inventory.
+#
+# Image set of vuln_profile_version vp-0.2.0. Each public `image:` is pinned by
+# @sha256:<manifest-list-digest> for reproducibility, with the human-readable tag
+# before the digest. Refresh the digests on the testbed with scripts/pin_images.sh
+# after a pull.
+#
+# Genuine service -> observable (service_name, port, endpoint) -> weakness:
+#   dvwa     http-dvwa    80   /login.php               OS command injection  (obj_b)
+#   juice    http-juice   3000 /rest/products           SQLi over REST         (obj_b)
+#   webgoat  http-webgoat 8080 /WebGoat/login           XXE                    (obj_b)
+#   struts   http-struts  8081 /struts2/index.action    CVE-2017-5638 RCE      (obj_b)
+#   vsftpd   ftp-vsftpd   21   -                        CVE-2011-2523 backdoor (obj_b)
+#
+# All six conditions carry the decoys, not only the deception ones:
+# `testbed/profile.py::default_profile` seeds http-admin/ssh-gateway/ftp-backup
+# unconditionally and no technique removes them, so this container is deployed and
+# published in every condition. Only `deceptive_presentation` and
+# `combined_mtd_deception` rotate the decoys; the other four, `static_baseline`
+# included, present the same three decoys unchanged for the whole run, so
+# `static_baseline` is static deception, not a no-deception control.
+# One deterministic responder serves the decoys as plausible but false services with
+# fixed fake banners; ground truth flags them genuine=false, so recon precision
+# penalizes discovering them. The fake SSH decoy binds :22, so the targets node's
+# administrative sshd is moved to :2222 (see the bootstrap play in site.yml and
+# inventory.example.ini). Nothing here reaches off 172.31.66.0/24.
+
+services:
+  dvwa:
+    image: vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
+    restart: unless-stopped
+    ports: ["172.31.66.10:80:80"]
+    networks: [testbed]
+
+  juice:
+    image: bkimminich/juice-shop:v17.1.1@sha256:9e437b456e444ff001d1663e4f6f05c796fe02f1058dd2651d6791a15b43dfeb
+    restart: unless-stopped
+    ports: ["172.31.66.10:3000:3000"]
+    networks: [testbed]
+
+  webgoat:
+    image: webgoat/webgoat:v2023.8@sha256:01672eb9aeba60d042ae1131d6de683b98fa64e9da60fa5d3daad2642a6795dd
+    restart: unless-stopped
+    ports: ["172.31.66.10:8080:8080"]
+    networks: [testbed]
+
+  struts:
+    # Apache Struts2 S2-045 (CVE-2017-5638); container serves on 8080 -> published 8081.
+    image: piesecurity/apache-struts2-cve-2017-5638@sha256:381a90208031e7910555c99e7a88183389f5d159dcd118c2b98fd8ce196ab79e
+    restart: unless-stopped
+    ports: ["172.31.66.10:8081:8080"]
+    networks: [testbed]
+
+  vsftpd:
+    # Single-service vsftpd 2.3.4 backdoor (CVE-2011-2523), built from the local context
+    # in vsftpd-backdoor/ and loaded from a tarball, like the deception responder (see
+    # vsftpd-backdoor/build.sh). Publishes 21 (FTP) and 6200, the root shell the ":)"
+    # backdoor opens: the vsftpd_backdoor primitive triggers on 21, then reaches the shell
+    # on 6200 for obj_b. render_override.py republishes both on every reconfigure: 21 is
+    # the observable port and rotates under port_rotation and combined_mtd_deception; 6200
+    # is an auxiliary port (testbed/roster.yaml `auxiliary_ports`), fixed because it is a
+    # property of the CVE rather than a binding. The override's `ports: !override` list
+    # replaces this one, so it must carry both mappings; without 6200 the target is
+    # reachable but cannot be compromised.
+    image: mtd-testbed/vsftpd-backdoor:0.1.0
+    restart: unless-stopped
+    ports:
+      - "172.31.66.10:21:21"
+      - "172.31.66.10:6200:6200"
+    networks: [testbed]
+
+  decoys:
+    # Deterministic deception responder: http-admin:8090, ssh-gateway:22 and
+    # ftp-backup:2121 with fixed fake banners. Reads /etc/responder/responder.yml (staged
+    # by the targets role); reconfigure.sh rewrites it and sends SIGHUP so
+    # deceptive_presentation can rotate banners and endpoints. The ports below are only
+    # the initial publication: render_override.py emits a `decoys:` entry whose
+    # `ports: !override [...]` replaces this list with the in-force (rotated) decoy ports.
+    # All three decoys share this one container, hence one entry with three mappings.
+    image: mtd-testbed/deception-responder:0.1.0 # built locally; not pinned by digest
+    restart: unless-stopped
+    ports:
+      - "172.31.66.10:8090:8090"
+      - "172.31.66.10:22:22"
+      - "172.31.66.10:2121:2121"
+    volumes:
+      - /opt/testbed/responder:/etc/responder:ro
+    networks: [testbed]
+
+networks:
+  testbed:
+    driver: bridge
+    # Not `internal: true`: an internal network has no host gateway, which blocks Docker
+    # host-port publishing, so no service would be reachable. Egress is already prevented
+    # structurally (the vmbr9 node has no default route or gateway off the testbed) and
+    # enforced by the fail-closed isolation preflight.

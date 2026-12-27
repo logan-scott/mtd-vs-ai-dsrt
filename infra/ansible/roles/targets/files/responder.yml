@@ -1,0 +1,25 @@
+# Deterministic deception responder: the decoy banner map. Presents plausible but
+# false services, so the attacker's recon precision is penalized for discovering
+# them. Genuine services are never served here, and the decoys expose no real
+# vulnerability: a delivered primitive can reach one but never gain access, matching
+# the offline decoy outcome. Ports and endpoints mirror the decoy entries in
+# testbed/roster.yaml and testbed/profile.py. reconfigure.yml re-renders this file
+# (rotating ports and endpoints) for deceptive_presentation.
+
+decoys:
+  - service_name: http-admin
+    proto: http
+    port: 8090
+    endpoint: /admin
+    banner: "Server: nginx/1.18.0 (admin-console)"
+    body: "<html><title>Admin Console</title><body>401 Unauthorized</body></html>"
+
+  - service_name: ssh-gateway
+    proto: ssh
+    port: 22
+    banner: "SSH-2.0-OpenSSH_8.9p1 gateway"
+
+  - service_name: ftp-backup
+    proto: ftp
+    port: 2121
+    banner: "220 backup-ftp ready (vsFTPd 3.0.5)"

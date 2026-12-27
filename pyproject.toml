@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mtd-instrument"
+version = "1.2.0"
+description = "Live-testbed research instrument measuring MTD efficacy against AI-enabled exploitation."
+readme = "README.md"
+# Data collection (`run`, `pilot`, `reconfig-bench`) also runs on the targets node, which has
+# Ubuntu 22.04's system Python 3.10 and needs only PyYAML, so the base floor is 3.10. The
+# analysis extra needs Python 3.12 or later (see below).
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Logan Scott" }]
+keywords = ["moving-target-defense", "mtd", "cybersecurity", "measurement", "instrument"]
+# Measurement core is intentionally stdlib-only for determinism; config uses pyyaml.
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Analysis pipeline. Exact versions are in requirements-analysis.lock, whose numpy pin needs
+# Python 3.12 or later; the targets node never installs it.
+analysis = [
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pingouin>=0.5.4",
+    "statsmodels>=0.14",
+    "lifelines>=0.27",
+    "scikit-posthocs>=0.9",
+    "scikit-learn>=1.3",
+]
+# Attacker adapter backends.
+attacker = [
+    "anthropic>=0.40",
+]
+dev = ["pytest>=7.4", "ruff>=0.4", "black>=24.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["measurement*", "mtd*", "attacker*", "harness*", "analysis*", "testbed*"]
+
+[tool.setuptools.package-data]
+# Ship the data files the runtime reads (the courier loads roster.yaml; the harness
+# hashes the system prompt) so they are present in a wheel install too.
+testbed = ["*.yaml"]
+attacker = ["prompts/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+# Statsmodels/lifelines emit convergence/degeneracy warnings on the small synthetic
+# fixtures used in tests; they are expected and handled by graceful fallbacks.
+filterwarnings = [
+    "ignore::UserWarning",
+    "ignore::RuntimeWarning",
+    "ignore::FutureWarning",
+    "ignore::statsmodels.tools.sm_exceptions.ConvergenceWarning",
+    "ignore::statsmodels.tools.sm_exceptions.ConvergenceWarning:statsmodels",
+]
+
+# ruff and black target Python 3.10, the collection floor, so a 3.11-only construct is caught
+# and ruff never rewrites code into one (for example UP017's `datetime.UTC`).
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
